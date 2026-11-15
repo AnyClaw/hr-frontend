@@ -1,42 +1,89 @@
 import axios from 'axios';
 import { useAuthStore } from '../stores/auth';
+import router from '../router'; // Импортируем роутер для редиректа
 
 const apiClient = axios.create({
-  baseURL: 'http://localhost:8080/api', // Адрес твоего Java-бэкенда
+  baseURL: 'http://localhost:8080/api',
   headers: {
     'Content-Type': 'application/json',
   },
 });
 
-// Перехватчик запросов (Request Interceptor)
+let isRefreshing = false;
+let failedQueue = [];
+
+const processQueue = (error, token = null) => {
+  failedQueue.forEach(prom => {
+    if (error) {
+      prom.reject(error);
+    } else {
+      prom.resolve(token);
+    }
+  });
+  failedQueue = [];
+};
+
 apiClient.interceptors.request.use(
   (config) => {
-    // Берем токен из Pinia
     const authStore = useAuthStore();
-    
     if (authStore.accessToken) {
-      // Если токен есть, добавляем его в заголовок Authorization
       config.headers.Authorization = `Bearer ${authStore.accessToken}`;
     }
     return config;
   },
-  (error) => {
-    return Promise.reject(error);
-  }
+  (error) => Promise.reject(error)
 );
 
-// Перехватчик ответов (Response Interceptor) - Обработка 401 (протух токен)
 apiClient.interceptors.response.use(
   (response) => response,
   async (error) => {
+    const originalRequest = error.config;
     const authStore = useAuthStore();
-    
-    // Если бэк вернул 401 Unauthorized, и это не запрос на логин
-    if (error.response?.status === 401 && !error.config.url.includes('/auth/login')) {
-      authStore.logout(); // Разлогиниваем
-      window.location.href = '/login'; // Кидаем на страницу входа
+
+    if (
+      error.response?.status === 401 &&
+      !originalRequest._retry &&
+      !originalRequest.url.includes('/auth/login') &&
+      !originalRequest.url.includes('/auth/refresh')
+    ) {
+
+      if (isRefreshing) {
+        return new Promise(function(resolve, reject) {
+          failedQueue.push({ resolve, reject });
+        })
+          .then(token => {
+            originalRequest.headers.Authorization = `Bearer ${token}`;
+            return apiClient(originalRequest);
+          })
+          .catch(err => Promise.reject(err));
+      }
+
+      originalRequest._retry = true;
+      isRefreshing = true;
+
+      try {
+        const refreshToken = localStorage.getItem('refreshToken');
+
+        if (!refreshToken) throw new Error("No refresh token");
+        const response = await axios.post('http://localhost:8080/api/auth/refresh', { refreshToken });
+        const { accessToken, refreshToken: newRefreshToken } = response.data.tokens;
+
+        authStore.updateTokens(accessToken, newRefreshToken);
+        originalRequest.headers.Authorization = `Bearer ${accessToken}`;
+
+        processQueue(null, accessToken);
+        return apiClient(originalRequest);
+
+      } catch (refreshError) {
+        processQueue(refreshError, null);
+        authStore.logout();
+        router.push('/login');
+        return Promise.reject(refreshError);
+      } finally {
+        isRefreshing = false;
+      }
     }
-    
+
     return Promise.reject(error);
   }
 );
