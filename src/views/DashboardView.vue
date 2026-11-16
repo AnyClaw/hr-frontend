@@ -21,7 +21,7 @@
         </div>
         <div class="stat-card">
           <span class="stat-label">Рейтинг</span>
-          <span class="stat-value">{{ summary.rating.score }}</span>
+          <span class="stat-value">{{ summary.rating?.score }}</span>
         </div>
       </template>
 
@@ -41,7 +41,7 @@
       </template>
     </div>
 
-    <div class="bottom-grid">=
+    <div class="bottom-grid">
       <div class="main-column">
         <section class="section-block" v-if="!authStore.isManager">
           <h2>Ближайшие смены</h2>
@@ -49,27 +49,19 @@
             <div v-for="shift in upcomingShifts" :key="shift.id" class="upcoming-card">
               <div class="card-header">
                 <h3>{{ shift.title }}</h3>
-                <span
-                  class="badge"
-                  :style="{ backgroundColor: shift.color + '20', color: shift.color }"
-                >
+                <span class="badge" :style="{ backgroundColor: shift.color + '20', color: shift.color }">
                   {{ shift.type }}
                 </span>
               </div>
               <p class="date-time">{{ shift.date }}<br />{{ shift.time }}</p>
               <div class="progress-wrapper">
                 <div class="progress-bar-bg">
-                  <div
-                    class="progress-bar-fill"
-                    :style="{
-                      width: (shift.bookedCount / shift.requiredPeople) * 100 + '%',
-                      backgroundColor: shift.color,
-                    }"
-                  ></div>
+                  <div class="progress-bar-fill" :style="{
+                    width: (shift.bookedCount / shift.requiredPeople) * 100 + '%',
+                    backgroundColor: shift.color,
+                  }"></div>
                 </div>
-                <span class="progress-text"
-                  >{{ shift.bookedCount }}/{{ shift.requiredPeople }} мест</span
-                >
+                <span class="progress-text">{{ shift.bookedCount }}/{{ shift.requiredPeople }} мест</span>
               </div>
             </div>
           </div>
@@ -108,9 +100,7 @@
           <h2>Мои последние смены</h2>
           <div class="manager-shifts-table">
             <div v-for="shift in managerRecentShifts" :key="shift.id" class="manager-shift-row">
-              <span
-                ><strong>{{ shift.title }}</strong></span
-              >
+              <span><strong>{{ shift.title }}</strong></span>
               <span>{{ shift.date }}</span>
               <span class="badge">{{ shift.status }}</span>
               <span>{{ shift.booked }}/{{ shift.required }} чел.</span>
@@ -136,12 +126,8 @@
         <div class="section-block" v-if="!authStore.isManager">
           <h2>Топ сотрудников</h2>
           <div class="leaderboard-list">
-            <div
-              v-for="(emp, index) in topEmployees"
-              :key="emp.id"
-              class="leaderboard-item"
-              :class="{ 'is-current': emp.isCurrentUser }"
-            >
+            <div v-for="(emp, index) in topEmployees" :key="emp.id" class="leaderboard-item"
+              :class="{ 'is-current': emp.isCurrentUser }">
               <span class="rank">{{ index + 1 }}</span>
               <span class="name">{{ emp.lastName }} {{ emp.firstName }}</span>
               <span class="score">{{ emp.score }} pts</span>
@@ -222,6 +208,7 @@ onMounted(async () => {
   color: #111827;
   line-height: 1.2;
 }
+
 .date {
   color: #6b7280;
   margin-bottom: 2rem;
@@ -233,6 +220,7 @@ onMounted(async () => {
   gap: 1rem;
   margin-bottom: 2rem;
 }
+
 .stat-card {
   background: white;
   padding: 1.5rem;
@@ -243,15 +231,18 @@ onMounted(async () => {
   gap: 0.5rem;
   border: 1px solid #f3f4f6;
 }
+
 .stat-label {
   color: #6b7280;
   font-size: 0.9rem;
 }
+
 .stat-value {
   font-size: 2rem;
   font-weight: bold;
   color: #111827;
 }
+
 .text-warning {
   color: #f59e0b;
 }
@@ -261,9 +252,11 @@ onMounted(async () => {
   grid-template-columns: 2fr 1fr;
   gap: 2rem;
 }
+
 .section-block {
   margin-bottom: 2rem;
 }
+
 .section-block h2 {
   font-size: 1.25rem;
   margin-bottom: 1rem;
@@ -276,6 +269,7 @@ onMounted(async () => {
   grid-template-columns: repeat(3, 1fr);
   gap: 1rem;
 }
+
 .upcoming-card {
   background: white;
   padding: 1.5rem;
@@ -283,34 +277,40 @@ onMounted(async () => {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   border: 1px solid #f3f4f6;
 }
+
 .card-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   margin-bottom: 1rem;
 }
+
 .card-header h3 {
   margin: 0;
   font-size: 1.1rem;
   color: #111827;
 }
+
 .badge {
   padding: 0.25rem 0.5rem;
   border-radius: 4px;
   font-size: 0.75rem;
   font-weight: 500;
 }
+
 .date-time {
   color: #4b5563;
   font-size: 0.9rem;
   margin-bottom: 1.5rem;
   line-height: 1.4;
 }
+
 .progress-wrapper {
   display: flex;
   align-items: center;
   gap: 0.5rem;
 }
+
 .progress-bar-bg {
   flex: 1;
   height: 6px;
@@ -318,11 +318,13 @@ onMounted(async () => {
   border-radius: 3px;
   overflow: hidden;
 }
+
 .progress-bar-fill {
   height: 100%;
   border-radius: 3px;
   transition: width 0.3s ease;
 }
+
 .progress-text {
   font-size: 0.75rem;
   color: #6b7280;
@@ -336,6 +338,7 @@ onMounted(async () => {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   border: 1px solid #f3f4f6;
 }
+
 .calendar-placeholder {
   border: 2px dashed #e5e7eb;
   padding: 2rem;
@@ -343,11 +346,13 @@ onMounted(async () => {
   text-align: center;
   color: #9ca3af;
 }
+
 .mock-calendar-row {
   display: flex;
   gap: 0.5rem;
   margin-top: 1.5rem;
 }
+
 .mock-day {
   flex: 1;
   height: 60px;
@@ -365,6 +370,7 @@ onMounted(async () => {
   flex-direction: column;
   gap: 1rem;
 }
+
 .task-card {
   background: white;
   padding: 1.5rem;
@@ -375,19 +381,23 @@ onMounted(async () => {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   border-left: 4px solid #f59e0b;
 }
+
 .task-info h4 {
   margin: 0 0 0.5rem 0;
   color: #111827;
 }
+
 .task-info p {
   margin: 0;
   color: #6b7280;
   font-size: 0.9rem;
 }
+
 .task-actions {
   display: flex;
   gap: 0.5rem;
 }
+
 .btn-approve {
   background: #10b981;
   color: white;
@@ -397,9 +407,11 @@ onMounted(async () => {
   cursor: pointer;
   font-weight: 500;
 }
+
 .btn-approve:hover {
   background: #059669;
 }
+
 .btn-reject {
   background: #ef4444;
   color: white;
@@ -409,6 +421,7 @@ onMounted(async () => {
   cursor: pointer;
   font-weight: 500;
 }
+
 .btn-reject:hover {
   background: #dc2626;
 }
@@ -420,6 +433,7 @@ onMounted(async () => {
   padding: 1rem 1.5rem;
   border: 1px solid #f3f4f6;
 }
+
 .manager-shift-row {
   display: flex;
   justify-content: space-between;
@@ -428,6 +442,7 @@ onMounted(async () => {
   border-bottom: 1px solid #f3f4f6;
   font-size: 0.9rem;
 }
+
 .manager-shift-row:last-child {
   border-bottom: none;
 }
@@ -440,19 +455,23 @@ onMounted(async () => {
   padding: 1rem 1.5rem;
   border: 1px solid #f3f4f6;
 }
+
 .notification-item {
   display: flex;
   gap: 1rem;
   padding: 1rem 0;
   border-bottom: 1px solid #f3f4f6;
 }
+
 .notification-item:last-child {
   border-bottom: none;
   padding-bottom: 0;
 }
+
 .notification-item:first-child {
   padding-top: 0;
 }
+
 .notif-icon {
   width: 10px;
   height: 10px;
@@ -460,12 +479,15 @@ onMounted(async () => {
   margin-top: 6px;
   flex-shrink: 0;
 }
+
 .notif-icon.NEW_SHIFT {
   background: #3b82f6;
 }
+
 .notif-icon.EXCHANGE {
   background: #8b5cf6;
 }
+
 .notif-icon.APPROVED {
   background: #10b981;
 }
@@ -476,6 +498,7 @@ onMounted(async () => {
   color: #374151;
   line-height: 1.4;
 }
+
 .notif-content span {
   font-size: 0.75rem;
   color: #9ca3af;
@@ -488,30 +511,36 @@ onMounted(async () => {
   border-bottom: 1px solid #f3f4f6;
   font-size: 0.9rem;
 }
+
 .leaderboard-item:last-child {
   border-bottom: none;
   padding-bottom: 0;
 }
+
 .leaderboard-item:first-child {
   padding-top: 0;
 }
+
 .leaderboard-item.is-current {
   background: #eff6ff;
   margin: 0 -1.5rem;
   padding: 0.75rem 1.5rem;
   border-left: 3px solid #3b82f6;
 }
+
 .rank {
   width: 24px;
   font-weight: bold;
   color: #6b7280;
   flex-shrink: 0;
 }
+
 .name {
   flex: 1;
   color: #374151;
   font-weight: 500;
 }
+
 .score {
   font-weight: bold;
   color: #3b82f6;
@@ -528,6 +557,7 @@ onMounted(async () => {
   .bottom-grid {
     grid-template-columns: 1fr;
   }
+
   .upcoming-grid {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -537,14 +567,17 @@ onMounted(async () => {
   .stats-grid {
     grid-template-columns: repeat(2, 1fr);
   }
+
   .upcoming-grid {
     grid-template-columns: 1fr;
   }
+
   .task-card {
     flex-direction: column;
     align-items: flex-start;
     gap: 1rem;
   }
+
   .manager-shift-row {
     flex-direction: column;
     align-items: flex-start;
