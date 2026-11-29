@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>HR Platform - Смены</title>
+    <style>
+        :root {
+            --primary: #6D28D9; --primary-bg: #F3E8FF;
+            --blue: #3B82F6; --blue-bg: #DBEAFE;
+            --green: #10B981; --green-bg: #D1FAE5;
+            --orange: #F59E0B; --orange-bg: #FEF3C7;
+            --red: #EF4444; --red-bg: #FEE2E2;
+            --bg: #F5F6FA; --card: #FFFFFF;
+            --text: #111827; --muted: #6B7280; --border: #E5E7EB;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        body { background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+
+        .sidebar { width: 260px; background: var(--card); border-right: 1px solid var(--border); padding: 24px 16px; display: flex; flex-direction: column; position: fixed; height: 100vh; }
+        .logo { display: flex; align-items: center; gap: 10px; margin-bottom: 32px; padding-left: 8px; }
+        .logo-icon { width: 32px; height: 32px; background: linear-gradient(135deg, var(--primary), var(--blue)); border-radius: 8px; color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+        .logo span { font-size: 18px; font-weight: 700; }
+        .nav-item { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 10px; color: var(--muted); text-decoration: none; margin-bottom: 4px; font-size: 14px; font-weight: 500; transition: 0.2s; }
+        .nav-item:hover { background: #F9FAFB; color: var(--text); }
+        .nav-item.active { background: var(--primary-bg); color: var(--primary); font-weight: 600; }
+        .nav-item svg { width: 20px; height: 20px; }
+        .user-mini { margin-top: auto; display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 10px; cursor: pointer; }
+        .user-mini:hover { background: #F9FAFB; }
+        .avatar-sm { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #C4B5FD, #93C5FD); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 600; font-size: 12px; flex-shrink: 0; }
+
+        .main { margin-left: 260px; flex: 1; padding: 32px; }
+        .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
+        .breadcrumbs { color: var(--muted); font-size: 14px; }
+        .breadcrumbs a { color: var(--muted); text-decoration: none; }
+        .breadcrumbs span { color: var(--text); font-weight: 500; }
+        .top-actions { display: flex; align-items: center; gap: 20px; }
+        .search-box { display: flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px 16px; width: 300px; }
+        .search-box input { border: none; outline: none; flex: 1; font-size: 14px; background: transparent; }
+        .icon-btn { position: relative; background: none; border: none; cursor: pointer; color: var(--muted); }
+        .badge-dot { position: absolute; top: -4px; right: -4px; background: var(--red); color: #fff; font-size: 10px; width: 16px; height: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid var(--bg); }
+        .user-chip { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; }
+
+        .page-header { margin-bottom: 24px; }
+        .page-header h1 { font-size: 32px; font-weight: 700; margin-bottom: 8px; }
+        .page-header .subtitle { color: var(--muted); font-size: 15px; }
+
+        .search-large { display: flex; align-items: center; gap: 12px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 20px; margin-bottom: 24px; }
+        .search-large input { flex: 1; border: none; outline: none; font-size: 15px; background: transparent; }
+
+        .filters-row { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; }
+        .filter-chip { padding: 10px 18px; border-radius: 10px; font-size: 14px; font-weight: 500; cursor: pointer; border: 1px solid var(--border); background: var(--card); color: var(--text); transition: 0.2s; }
+        .filter-chip:hover { border-color: var(--primary); color: var(--primary); }
+        .filter-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .sort-select { margin-left: auto; padding: 10px 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); font-size: 14px; color: var(--text); cursor: pointer; }
+
+        .shifts-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .shift-card { background: var(--card); border-radius: 16px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.03); display: flex; flex-direction: column; }
+        .shift-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+        .shift-card-header h3 { font-size: 18px; font-weight: 700; line-height: 1.3; }
+        .tag { padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+        .tag-purple { background: var(--primary-bg); color: var(--primary); }
+        .tag-blue { background: var(--blue-bg); color: var(--blue); }
+        .tag-green { background: var(--green-bg); color: var(--green); }
+        
+        .shift-time { font-size: 14px; color: var(--muted); margin-bottom: 20px; }
+        .progress-wrap { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+        .progress-bar { flex: 1; height: 8px; background: #F3F4F6; border-radius: 99px; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--blue), var(--primary)); border-radius: 99px; }
+        .progress-text { font-size: 13px; color: var(--muted); font-weight: 500; }
+        
+        .status-btn { padding: 10px 16px; border-radius: 10px; font-size: 14px; font-weight: 600; border: none; cursor: pointer; align-self: flex-start; }
+        .status-available { background: var(--green-bg); color: var(--green); }
+        .status-full { background: var(--blue-bg); color: var(--blue); }
+        .status-working { background: var(--orange-bg); color: var(--orange); }
+        .status-unavailable { background: var(--red-bg); color: var(--red); }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">H</div>
+            <span><span style="color:var(--primary)">HR</span> <span style="color:var(--blue)">Platform</span></span>
+        </div>
+        <nav>
+            <a href="#" class="nav-item"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Главная</a>
+            <a href="#" class="nav-item active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Смены</a>
+            <a href="#" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Календарь</a>
+            <a href="#" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>Обмен</a>
+            <a href="#" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Отчеты</a>
+            <a href="#" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>Рейтинг</a>
+            <a href="#" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Настройки</a>
+        </nav>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <div class="breadcrumbs"><a href="#">Главная</a> / <span>Смены</span></div>
+            <div class="top-actions">
+                <div class="search-box">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input placeholder="Поиск до названии...">
+                </div>
+                <button class="icon-btn">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                    <span class="badge-dot">3</span>
+                </button>
+                <div class="user-chip">
+                    <div class="avatar-sm">ИИ</div>
+                    Иванов Иван
+                </div>
+            </div>
+        </header>
+
+        <div class="page-header">
+            <h1>Доступные смены</h1>
+            <div class="subtitle">Найдено 12 смен</div>
+        </div>
+
+        <div class="search-large">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input placeholder="Поиск до названии...">
+        </div>
+
+        <div class="filters-row">
+            <button class="filter-chip active">Доступно мне</button>
+            <button class="filter-chip">Дата</button>
+            <button class="filter-chip">Время</button>
+            <button class="filter-chip">Тип смены</button>
+            <button class="filter-chip">Для обмена</button>
+            <button class="filter-chip">Свободные места</button>
+            <select class="sort-select">
+                <option>Сначала бльчие</option>
+                <option>По дате</option>
+                <option>По времени</option>
+            </select>
+        </div>
+
+        <div class="shifts-grid">
+            <div class="shift-card">
+                <div class="shift-card-header">
+                    <h3>Библиотека МИИТ</h3>
+                    <span class="tag tag-purple">Стажер</span>
+                </div>
+                <div class="shift-time">3 ноя, 09:00–13:00</div>
+                <div class="progress-wrap">
+                    <div class="progress-bar"><div class="progress-fill" style="width:60%"></div></div>
+                    <div class="progress-text">3/5 мест</div>
+                </div>
+                <button class="status-btn status-available">Доступна</button>
+            </div>
+
+            <div class="shift-card">
+                <div class="shift-card-header">
+                    <h3>Деканат</h3>
+                    <span class="tag tag-blue">Полная занятость</span>
+                </div>
+                <div class="shift-time">4 ноя, 14:00–18:00</div>
+                <div class="progress-wrap">
+                    <div class="progress-bar"><div class="progress-fill" style="width:20%"></div></div>
+                    <div class="progress-text">1/5 мест</div>
+                </div>
+                <button class="status-btn status-available">Доступна</button>
+            </div>
+
+            <div class="shift-card">
+                <div class="shift-card-header">
+                    <h3>Приемная компессия</h3>
+                    <span class="tag tag-green">Разовая</span>
+                </div>
+                <div class="shift-time">5 ноя, 10:00–15:00</div>
+                <div class="progress-wrap">
+                    <div class="progress-bar"><div class="progress-fill" style="width:80%"></div></div>
+                    <div class="progress-text">4/5 мест</div>
+                </div>
+                <button class="status-btn status-full">Заполнена</button>
+            </div>
+
+            <div class="shift-card">
+                <div class="shift-card-header">
+                    <h3>Лаборатория 3D-печати</h3>
+                    <span class="tag tag-purple">Стажер</span>
+                </div>
+                <div class="shift-time">6 ноя, 09:00–13:00</div>
+                <div class="progress-wrap">
+                    <div class="progress-bar"><div class="progress-fill" style="width:40%"></div></div>
+                    <div class="progress-text">2/5 мест</div>
+                </div>
+                <button class="status-btn status-working">В работе</button>
+            </div>
+
+            <div class="shift-card">
+                <div class="shift-card-header">
+                    <h3>Техподдержка корууса Б</h3>
+                    <span class="tag tag-blue">Полная занятость</span>
+                </div>
+                <div class="shift-time">7 ноя, 10:00–14:00</div>
+                <div class="progress-wrap">
+                    <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+                    <div class="progress-text">5/5 мест</div>
+                </div>
+                <button class="status-btn status-unavailable">Недоступна</button>
+            </div>
+
+            <div class="shift-card">
+                <div class="shift-card-header">
+                    <h3>Оцифровка архива</h3>
+                    <span class="tag tag-green">Разовая</span>
+                </div>
+                <div class="shift-time">8 ноя, 11:00–15:00</div>
+                <div class="progress-wrap">
+                    <div class="progress-bar"><div class="progress-fill" style="width:40%"></div></div>
+                    <div class="progress-text">2/5 мест</div>
+                </div>
+                <button class="status-btn status-available">Доступна</button>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

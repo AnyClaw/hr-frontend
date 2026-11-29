@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>HR Platform - Профиль начальника</title>
+    <style>
+        :root {
+            --primary: #6D28D9; --primary-bg: #F3E8FF;
+            --blue: #3B82F6; --blue-bg: #DBEAFE;
+            --green: #10B981; --green-bg: #D1FAE5;
+            --orange: #F59E0B; --orange-bg: #FEF3C7;
+            --bg: #F5F6FA; --card: #FFFFFF;
+            --text: #111827; --muted: #6B7280; --border: #E5E7EB;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        body { background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+
+        /* Sidebar Manager Specific */
+        .sidebar { width: 260px; background: var(--card); border-right: 1px solid var(--border); padding: 24px 16px; display: flex; flex-direction: column; position: fixed; height: 100vh; }
+        .logo { display: flex; align-items: center; gap: 10px; margin-bottom: 32px; padding-left: 8px; }
+        .logo-icon { width: 32px; height: 32px; background: linear-gradient(135deg, var(--primary), var(--blue)); border-radius: 8px; color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+        .logo span { font-size: 18px; font-weight: 700; }
+        .nav-item { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 10px; color: var(--muted); text-decoration: none; margin-bottom: 4px; font-size: 14px; font-weight: 500; transition: 0.2s; }
+        .nav-item:hover { background: #F9FAFB; color: var(--text); }
+        .nav-item.active { background: var(--primary-bg); color: var(--primary); font-weight: 600; }
+        .nav-item svg { width: 20px; height: 20px; }
+        .logout-btn { margin-top: auto; display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 10px; color: var(--muted); cursor: pointer; text-decoration: none; }
+        .logout-btn:hover { background: #F9FAFB; color: var(--text); }
+
+        /* Main Content */
+        .main { margin-left: 260px; flex: 1; padding: 32px; }
+        .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
+        .breadcrumbs { color: var(--muted); font-size: 14px; }
+        .breadcrumbs a { color: var(--muted); text-decoration: none; }
+        .breadcrumbs span { color: var(--text); font-weight: 500; }
+        .top-actions { display: flex; align-items: center; gap: 20px; }
+        .search-box { display: flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 8px 16px; width: 300px; }
+        .search-box input { border: none; outline: none; flex: 1; font-size: 14px; background: transparent; }
+        .icon-btn { position: relative; background: none; border: none; cursor: pointer; color: var(--muted); }
+        .badge-dot { position: absolute; top: -4px; right: -4px; background: #EF4444; color: #fff; font-size: 10px; width: 16px; height: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid var(--bg); }
+        .user-chip { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; }
+
+        /* Profile Header */
+        .profile-header { background: var(--card); border-radius: 16px; padding: 24px; display: flex; align-items: center; gap: 24px; margin-bottom: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
+        .avatar-lg { width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, #FCA5A5, #EF4444); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 28px; font-weight: 700; flex-shrink: 0; }
+        .profile-info { flex: 1; }
+        .profile-info h1 { font-size: 28px; margin-bottom: 8px; }
+        .role-badge { display: inline-block; padding: 4px 12px; background: var(--primary-bg); color: var(--primary); border-radius: 99px; font-size: 13px; font-weight: 600; }
+        .btn-group { display: flex; gap: 12px; }
+        .btn { padding: 10px 20px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; border: none; transition: 0.2s; }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+        .btn:hover { opacity: 0.9; }
+
+        /* Info Blocks */
+        .info-blocks { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; }
+        .panel { background: var(--card); border-radius: 16px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
+        .panel h3 { font-size: 18px; font-weight: 700; margin-bottom: 16px; }
+        .kv-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+        .kv-row:last-child { border-bottom: none; }
+        .kv-key { color: var(--muted); }
+        .kv-val { font-weight: 500; }
+
+        /* Stats Row */
+        .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+        .stat-card { background: var(--card); border-radius: 16px; padding: 20px; display: flex; align-items: center; gap: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
+        .stat-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+        .stat-icon svg { width: 22px; height: 22px; }
+        .stat-info .label { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+        .stat-info .value { font-size: 28px; font-weight: 700; }
+
+        /* Bottom Section */
+        .bottom-section { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; }
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .section-header h3 { font-size: 20px; font-weight: 700; margin: 0; }
+        .link-action { color: var(--blue); text-decoration: none; font-size: 14px; font-weight: 500; }
+        
+        .shifts-list { display: flex; flex-direction: column; gap: 16px; }
+        .shift-item { background: var(--card); border-radius: 16px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
+        .shift-item-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+        .shift-item h4 { font-size: 16px; margin-bottom: 4px; }
+        .shift-time { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+        .tag { display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; margin-bottom: 12px; }
+        .tag-green { background: var(--green-bg); color: var(--green); }
+        .tag-orange { background: var(--orange-bg); color: var(--orange); }
+        .tag-blue { background: var(--blue-bg); color: var(--blue); }
+        .progress-wrap { display: flex; align-items: center; gap: 10px; }
+        .progress-bar { flex: 1; height: 6px; background: #F3F4F6; border-radius: 99px; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--blue)); border-radius: 99px; }
+        .progress-text { font-size: 12px; color: var(--muted); font-weight: 500; }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">H</div>
+            <span><span style="color:var(--primary)">HR</span> <span style="color:var(--blue)">Platform</span></span>
+        </div>
+        <nav>
+            <a href="#" class="nav-item active"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Главная</a>
+            <a href="#" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Мои смены</a>
+            <a href="#" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>Конструктор смен</a>
+            <a href="#" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Сотрудники</a>
+            <a href="#" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Отчеты</a>
+            <a href="#" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>Рейтинг</a>
+            <a href="#" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Настройки</a>
+        </nav>
+        <a href="#" class="logout-btn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            Выйти
+        </a>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <div class="breadcrumbs"><a href="#">Главная</a> / <span>Профиль</span></div>
+            <div class="top-actions">
+                <div class="search-box">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input placeholder="Поиск по системе...">
+                </div>
+                <button class="icon-btn">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                    <span class="badge-dot">3</span>
+                </button>
+                <div class="user-chip"><div class="avatar-sm" style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#FCA5A5,#EF4444);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:12px;">СЕ</div></div>
+            </div>
+        </header>
+
+        <div class="profile-header">
+            <div class="avatar-lg">СЕ</div>
+            <div class="profile-info">
+                <h1>Смирнова Елена Викторовна</h1>
+                <span class="role-badge">Начальник</span>
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-outline">Редактировать профиль</button>
+                <button class="btn btn-primary">Написать сообщение</button>
+            </div>
+        </div>
+
+        <div class="info-blocks">
+            <div class="panel">
+                <h3>Личная информация</h3>
+                <div class="kv-row"><span class="kv-key">Телефон:</span><span class="kv-val">+7 (999) 123-45-67</span></div>
+                <div class="kv-row"><span class="kv-key">Email:</span><span class="kv-val">e.smirnova@university.ru</span></div>
+                <div class="kv-row"><span class="kv-key">Кафедра:</span><span class="kv-val">Информатики и вычислительной техники</span></div>
+                <div class="kv-row"><span class="kv-key">Стаж:</span><span class="kv-val">12 лет</span></div>
+            </div>
+            <div class="panel">
+                <h3>Информация о ВУЗе</h3>
+                <div class="kv-row"><span class="kv-key">Университет:</span><span class="kv-val">МИИТ</span></div>
+                <div class="kv-row"><span class="kv-key">Факультет:</span><span class="kv-val">УИТ</span></div>
+                <div class="kv-row"><span class="kv-key">Должность:</span><span class="kv-val">Заведующая кафедрой</span></div>
+                <div class="kv-row"><span class="kv-key">Кабинет:</span><span class="kv-val">А-405</span></div>
+            </div>
+        </div>
+
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-icon" style="background:var(--primary-bg); color:var(--primary)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                </div>
+                <div class="stat-info"><div class="label">Активных смен</div><div class="value">5</div></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background:var(--blue-bg); color:var(--blue)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </div>
+                <div class="stat-info"><div class="label">Всего сотрудников</div><div class="value">24</div></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background:var(--green-bg); color:var(--green)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                </div>
+                <div class="stat-info"><div class="label">Завершено смен</div><div class="value">47</div></div>
+            </div>
+        </div>
+
+        <div class="bottom-section">
+            <div class="panel">
+                <div class="section-header">
+                    <h3>Ближайшие смены</h3>
+                    <div style="display:flex;gap:16px;align-items:center;">
+                        <a href="#" class="link-action">Посмотреть все смены &gt;</a>
+                        <button class="btn btn-primary">+ Создать смену</button>
+                    </div>
+                </div>
+                <div class="shifts-list">
+                    <div class="shift-item">
+                        <div class="shift-item-header">
+                            <h4>Библиотека МИИТ</h4>
+                        </div>
+                        <div class="shift-time">3 ноя, 09:00-13:00</div>
+                        <span class="tag tag-green">Активна</span>
+                        <div class="progress-wrap">
+                            <div class="progress-bar"><div class="progress-fill" style="width:60%"></div></div>
+                            <div class="progress-text">3/5 мест</div>
+                        </div>
+                    </div>
+                    <div class="shift-item">
+                        <div class="shift-item-header">
+                            <h4>Деканат</h4>
+                        </div>
+                        <div class="shift-time">4 ноя, 14:00-18:00</div>
+                        <span class="tag tag-orange">Ожидает подрушения</span>
+                        <div class="progress-wrap">
+                            <div class="progress-bar"><div class="progress-fill" style="width:20%"></div></div>
+                            <div class="progress-text">1/5 мест</div>
+                        </div>
+                    </div>
+                    <div class="shift-item">
+                        <div class="shift-item-header">
+                            <h4>Приемная комиссия</h4>
+                        </div>
+                        <div class="shift-time">5 ноя, 10:00-15:00</div>
+                        <span class="tag tag-blue">Почти заполнена</span>
+                        <div class="progress-wrap">
+                            <div class="progress-bar"><div class="progress-fill" style="width:80%"></div></div>
+                            <div class="progress-text">4/5 мест</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Placeholder for right column content if needed -->
+            <div style="visibility:hidden;"></div>
+        </div>
+    </main>
+</body>
+</html>
