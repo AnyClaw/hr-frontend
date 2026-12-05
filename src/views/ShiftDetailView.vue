@@ -1,6 +1,6 @@
 <template>
   <div class="shift-detail-page" v-if="!isLoading && shift">
-    <button class="back-btn" @click="$router.back()">← Назад к списку</button>
+    <button class="back-btn" @click="goToList">← Назад к списку</button>
 
     <div class="detail-layout">
       <!-- Основная информация -->
@@ -119,15 +119,21 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { shiftApi } from '../api/shiftApi'
 import { useAuthStore } from '../stores/auth'
 
 const route = useRoute()
+const router = useRouter()
 const authStore = useAuthStore()
 
 const shift = ref(null)
 const isLoading = ref(true)
+
+const goToList = () => {
+  const isManager = authStore.user?.role === 'MANAGER'
+  router.push(isManager ? '/my-shifts' : '/shifts')
+}
 
 onMounted(async () => {
   try {
