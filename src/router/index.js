@@ -1,7 +1,11 @@
-import { createRouter, createWebHistory } from 'vue-router';
-import { useAuthStore } from '../stores/auth';
-import LoginView from '../views/LoginView.vue';
-import ProfileView from '../views/ProfileView.vue';
+import { createRouter, createWebHistory } from 'vue-router'
+import { useAuthStore } from '../stores/auth'
+import ManagerShiftsView from '@/views/ManagerShiftsView.vue'
+import DashboardView from '@/views/DashboardView.vue'
+import ProfileView from '@/views/ProfileView.vue'
+import LoginView from '@/views/LoginView.vue'
+import CreateShiftView from '@/views/CreateShiftView.vue'
+import ShiftDetailView from '@/views/ShiftDetailView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -10,25 +14,41 @@ const router = createRouter({
     {
       path: '/',
       name: 'dashboard',
-      component: () => import('../views/DashboardView.vue'),
-      meta: { requiresAuth: true }
+      component: DashboardView,
+      meta: { requiresAuth: true },
     },
     { path: '/profile', name: 'profile', component: ProfileView, meta: { requiresAuth: true } },
-  ]
-});
+    {
+      path: '/my-shifts',
+      name: 'manager-shifts',
+      component: ManagerShiftsView,
+      meta: { requiresAuth: true, role: 'MANAGER' }
+    },
+    {
+      path: '/shifts/create',
+      name: 'create-shift',
+      component: CreateShiftView,
+      meta: { requiresAuth: true, role: 'MANAGER' }
+    },
+    {
+      path: '/shifts/:id',
+      name: 'shift-detail',
+      component: ShiftDetailView,
+      meta: { requiresAuth: true }
+    }
+  ],
+})
 
 router.beforeEach((to, from, next) => {
-  const authStore = useAuthStore();
+  const authStore = useAuthStore()
 
   if (to.meta.requiresAuth && !authStore.isAuthenticated) {
-    next('/login');
+    next('/login')
+  } else if (to.name === 'login' && authStore.isAuthenticated) {
+    next('/profile')
+  } else {
+    next()
   }
-  else if (to.name === 'login' && authStore.isAuthenticated) {
-    next('/profile');
-  }
-  else {
-    next();
-  }
-});
+})
 
-export default router;
+export default router

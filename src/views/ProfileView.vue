@@ -50,25 +50,24 @@
 
     <template v-if="user.role === 'MANAGER'">
       <section class="card">
-        <h2>Мои смены</h2>
-        <div v-if="managerShifts.length > 0" class="shift-list">
-          <div v-for="shift in managerShifts" :key="shift.id" class="shift-item">
+        <h2>История моих смен</h2>
+        <div v-if="managerArchiveShifts.length > 0" class="shift-list">
+          <div v-for="shift in managerArchiveShifts" :key="shift.id" class="shift-item">
             <div style="display: flex; flex-direction: column; gap: 4px">
               <strong>{{ shift.title }}</strong>
-              <span>
-                {{ formatDateTime(shift.startDatetime) }} — {{ formatDateTime(shift.endDatetime) }}
-              </span>
+              <span style="font-size: 0.85rem; color: #6b7280;">
+            Завершена: {{ formatDateTime(shift.endDatetime) }}
+          </span>
             </div>
             <div style="display: flex; gap: 15px; align-items: center">
-              <span style="font-size: 0.85rem; color: #6b7280">
-                {{ shift.bookedCount }}/{{ shift.requiredPeople }} чел.
-              </span>
-              <span class="badge">{{ shift.status }}</span>
+          <span style="font-size: 0.85rem; color: #6b7280">
+            Отработало: {{ shift.bookedCount }} чел.
+          </span>
+              <span class="badge" style="background: #e5e7eb; color: #374151;">Завершена</span>
             </div>
           </div>
         </div>
-        <p v-else class="placeholder">Вы еще не создали ни одной смены.</p>
-
+        <p v-else class="placeholder">Вы еще не провели ни одной смены.</p>
         <button class="btn-secondary mt-10">Посмотреть все смены</button>
       </section>
     </template>
@@ -83,7 +82,7 @@ import { userApi } from '../api/userApi'
 const user = ref(null)
 const schedule = ref([])
 const rating = ref(null)
-const managerShifts = ref([])
+const managerArchiveShifts = ref([])
 
 onMounted(async () => {
   try {
@@ -97,8 +96,8 @@ onMounted(async () => {
       const ratingRes = await userApi.getMyRating().catch(() => ({ data: null }))
       rating.value = ratingRes.data
     } else if (user.value.role === 'MANAGER') {
-      const shiftsRes = await userApi.getManagerShifts({ upcoming: true, size: 3 });
-      managerShifts.value = shiftsRes.data.content;
+      const shiftsRes = await userApi.getManagerShifts({ status: 'COMPLETED', size: 5 });
+      managerArchiveShifts.value = shiftsRes.data.content;
     }
   } catch (error) {
     console.error('Ошибка загрузки профиля:', error)

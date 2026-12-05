@@ -4,7 +4,7 @@
       <p>&copy; {{ currentYear }} HR Platform. Учебный проект.</p>
       <div class="footer-links">
         <a href="#" target="_blank">Техподдержка</a>
-        <a href="#" target="_blank">Документация</a>
+        <a href="http://localhost:8080/swagger-ui.html" target="_blank">Документация</a>
       </div>
     </div>
   </footer>

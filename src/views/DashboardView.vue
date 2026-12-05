@@ -101,9 +101,9 @@
           <div class="manager-shifts-table">
             <div v-for="shift in managerRecentShifts" :key="shift.id" class="manager-shift-row">
               <span><strong>{{ shift.title }}</strong></span>
-              <span>{{ shift.date }}</span>
+              <span>{{ formatShortDate(shift.startDatetime) }}</span>
               <span class="badge">{{ shift.status }}</span>
-              <span>{{ shift.booked }}/{{ shift.required }} чел.</span>
+              <span>{{ shift.bookedCount }}/{{ shift.requiredPeople }} чел.</span>
             </div>
           </div>
         </section>
@@ -164,6 +164,11 @@ const currentDate = computed(() => {
   })
 })
 
+const formatShortDate = (isoString) => {
+  if (!isoString) return ''
+  return new Date(isoString).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })
+}
+
 onMounted(async () => {
   try {
     if (!authStore.isManager) {
@@ -182,12 +187,12 @@ onMounted(async () => {
         userApi.getManagerDashboardSummary(),
         userApi.getNotifications(),
         userApi.getManagerTasks(),
-        userApi.getManagerRecentShifts(),
+        userApi.getManagerShifts({ upcoming: true, size: 3 }),
       ])
       summary.value = sumRes.data
       notifications.value = notifRes.data
       managerTasks.value = tasksRes.data
-      managerRecentShifts.value = shiftsRes.data
+      managerRecentShifts.value = shiftsRes.data.content
     }
   } catch (error) {
     console.error('Ошибка загрузки дашборда', error)
@@ -292,10 +297,15 @@ onMounted(async () => {
 }
 
 .badge {
+  display: inline-block;
+  width: fit-content;
   padding: 0.25rem 0.5rem;
   border-radius: 4px;
   font-size: 0.75rem;
   font-weight: 500;
+  background-color: #f3f4f6;
+  color: #374151;
+  border: 1px solid #e5e7eb;
 }
 
 .date-time {
@@ -435,8 +445,9 @@ onMounted(async () => {
 }
 
 .manager-shift-row {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 1rem;
   align-items: center;
   padding: 1rem 0;
   border-bottom: 1px solid #f3f4f6;
@@ -445,6 +456,26 @@ onMounted(async () => {
 
 .manager-shift-row:last-child {
   border-bottom: none;
+}
+
+.manager-shift-row span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.manager-shift-row span:nth-child(2) {
+  color: #6b7280;
+}
+
+.manager-shift-row span:nth-child(3) {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.manager-shift-row span:nth-child(4) {
+  text-align: right;
+  font-weight: 500;
 }
 
 .notifications-list,
@@ -557,7 +588,6 @@ onMounted(async () => {
   .bottom-grid {
     grid-template-columns: 1fr;
   }
-
   .upcoming-grid {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -567,11 +597,9 @@ onMounted(async () => {
   .stats-grid {
     grid-template-columns: repeat(2, 1fr);
   }
-
   .upcoming-grid {
     grid-template-columns: 1fr;
   }
-
   .task-card {
     flex-direction: column;
     align-items: flex-start;
@@ -579,9 +607,11 @@ onMounted(async () => {
   }
 
   .manager-shift-row {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.5rem;
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+  .manager-shift-row span:nth-child(4) {
+    text-align: left;
   }
 }
 </style>

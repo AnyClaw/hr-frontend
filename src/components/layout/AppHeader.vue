@@ -10,7 +10,7 @@
         <router-link to="/profile" class="nav-link">Мой профиль</router-link>
 
         <template v-if="authStore.isManager">
-          <router-link to="/create-shift" class="nav-link">Создать смену</router-link>
+          <router-link to="/shifts/create" class="nav-link">Создать смену</router-link>
           <router-link to="/my-shifts" class="nav-link">Мои смены</router-link>
         </template>
       </nav>
