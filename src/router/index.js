@@ -6,6 +6,7 @@ import ProfileView from '@/views/ProfileView.vue'
 import LoginView from '@/views/LoginView.vue'
 import CreateShiftView from '@/views/CreateShiftView.vue'
 import ShiftDetailView from '@/views/ShiftDetailView.vue'
+import ShiftsListView from '@/views/ShiftsListView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -17,7 +18,12 @@ const router = createRouter({
       component: DashboardView,
       meta: { requiresAuth: true },
     },
-    { path: '/profile', name: 'profile', component: ProfileView, meta: { requiresAuth: true } },
+    {
+      path: '/profile',
+      name: 'profile',
+      component: ProfileView,
+      meta: { requiresAuth: true }
+    },
     {
       path: '/my-shifts',
       name: 'manager-shifts',
@@ -35,7 +41,13 @@ const router = createRouter({
       name: 'shift-detail',
       component: ShiftDetailView,
       meta: { requiresAuth: true }
-    }
+    },
+    {
+      path: '/shifts',
+      name: 'shifts-list',
+      component: ShiftsListView,
+      meta: { requiresAuth: true },
+    },
   ],
 })
 
@@ -46,6 +58,8 @@ router.beforeEach((to, from, next) => {
     next('/login')
   } else if (to.name === 'login' && authStore.isAuthenticated) {
     next('/profile')
+  } else if (to.meta.role && authStore.user?.role !== to.meta.role) {
+    next('/')
   } else {
     next()
   }

@@ -177,7 +177,7 @@ const translateStatus = (status) => {
     'FILLED': 'Заполнена',
     'IN_WORK': 'В работе',
     'COMPLETED': 'Завершена',
-    'CANCELED': 'Отменена'
+    'CANCELLED': 'Отменена'
   };
   return map[status] || status;
 };

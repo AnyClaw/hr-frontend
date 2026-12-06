@@ -7,6 +7,7 @@
 
       <nav class="navigation" v-if="authStore.isAuthenticated">
         <router-link to="/" class="nav-link">Главная</router-link>
+        <router-link to="/shifts" class="nav-link">Все смены</router-link>
         <router-link to="/profile" class="nav-link">Мой профиль</router-link>
 
         <template v-if="authStore.isManager">

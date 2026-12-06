@@ -165,13 +165,13 @@ const translateStatus = (status) => {
     FILLED: 'Заполнена',
     IN_WORK: 'В работе',
     COMPLETED: 'Завершена',
-    CANCELED: 'Отменена',
+    CANCELLED: 'Отменена',
   }
   return map[status] || status
 }
 
 const translateTicketStatus = (status) => {
-  const map = { ACTIVE: 'Активен', IN_WORK: 'В работе', COMPLETED: 'Выполнен', CANCELED: 'Отменен' }
+  const map = { ACTIVE: 'Активен', IN_WORK: 'В работе', COMPLETED: 'Выполнен', CANCELLED: 'Отменен' }
   return map[status] || status
 }
 
